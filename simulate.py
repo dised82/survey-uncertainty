@@ -17,6 +17,21 @@ def draw_sample(population: list[int], size: int) -> list[int]:
     return random.sample(population, k=size)
 
 
+def draw_volunteers(population: list[int], size: int) -> list[int]:
+    """Employees decide to answer; unhappy ones answer twice as often."""
+    volunteers = []
+    for score in random.sample(population, k=len(population)):
+        rand = random.random()
+        probability = 0.8 if score <= 2 else 0.4
+
+        if rand < probability:
+            volunteers.append(score)
+            if len(volunteers) == size:
+                break
+
+    return volunteers
+
+
 def mean(values: list[int]) -> float:
 
     return sum(values) / len(values)
@@ -39,6 +54,23 @@ def confidence_interval(values: list[int]) -> tuple[float, float]:
     return (x - val, x + val)
 
 
+def volunteer_survey(population: list[int], size: int) -> tuple[float, float]:
+    """Average of 1000 volunteer surveys, and their coverage."""
+    mu = mean(population)
+    hits = 0
+    sample_means = []
+
+    for _ in range(1000):
+        volunteer = draw_volunteers(population, size)
+        sample_means.append(mean(volunteer))
+        interval = confidence_interval(volunteer)
+
+        if interval[0] < mu < interval[1]:
+            hits += 1
+
+    return mean(sample_means), hits / 1000
+
+
 if __name__ == "__main__":
     random.seed(42)
     population = make_population(700)
@@ -54,6 +86,10 @@ if __name__ == "__main__":
 
         if interval[0] < mu < interval[1]:
             hits += 1
+
+    for size in (47, 150, 300):
+        average, coverage = volunteer_survey(population, size)
+        print(f"{size} volunteers: mean = {average:.2f}, coverage = {coverage:.1%}")
 
     print(f"mu  = {mu:.2f}")
     print(f"min = {min(sample_means):.2f}")
