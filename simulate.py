@@ -22,6 +22,7 @@ def mean(values: list[int]) -> float:
 
 
 if __name__ == "__main__":
+    random.seed(42)
     population = make_population(700)
     mu = mean(population)
 
