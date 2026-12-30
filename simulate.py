@@ -45,7 +45,7 @@ if __name__ == "__main__":
     mu = mean(population)
     hits = 0
     sample_means = []
-    interval = tuple
+    interval = (0, 0)
 
     for _ in range(1000):
         sample = draw_sample(population, 47)
