@@ -32,6 +32,23 @@ def draw_volunteers(population: list[int], size: int) -> list[int]:
     return volunteers
 
 
+def run_surveys(draw, population: list[int], size: int) -> tuple[float, float]:
+    """Average of 1000 surveys, and their coverage."""
+    mu = mean(population)
+    hits = 0
+    sample_means = []
+
+    for _ in range(1000):
+        sample = draw(population, size)
+        sample_means.append(mean(sample))
+        interval = confidence_interval(sample)
+
+        if interval[0] < mu < interval[1]:
+            hits += 1
+
+    return mean(sample_means), hits / 1000
+
+
 def mean(values: list[int]) -> float:
 
     return sum(values) / len(values)
@@ -54,45 +71,14 @@ def confidence_interval(values: list[int]) -> tuple[float, float]:
     return (x - val, x + val)
 
 
-def volunteer_survey(population: list[int], size: int) -> tuple[float, float]:
-    """Average of 1000 volunteer surveys, and their coverage."""
-    mu = mean(population)
-    hits = 0
-    sample_means = []
-
-    for _ in range(1000):
-        volunteer = draw_volunteers(population, size)
-        sample_means.append(mean(volunteer))
-        interval = confidence_interval(volunteer)
-
-        if interval[0] < mu < interval[1]:
-            hits += 1
-
-    return mean(sample_means), hits / 1000
-
-
 if __name__ == "__main__":
     random.seed(42)
     population = make_population(700)
-    mu = mean(population)
-    hits = 0
-    sample_means = []
-    interval = (0, 0)
-
-    for _ in range(1000):
-        sample = draw_sample(population, 47)
-        sample_means.append(mean(sample))
-        interval = confidence_interval(sample)
-
-        if interval[0] < mu < interval[1]:
-            hits += 1
+    print(f"mu = {mean(population):.2f}")
 
     for size in (47, 150, 300):
-        average, coverage = volunteer_survey(population, size)
-        print(f"{size} volunteers: mean = {average:.2f}, coverage = {coverage:.1%}")
-
-    print(f"mu  = {mu:.2f}")
-    print(f"min = {min(sample_means):.2f}")
-    print(f"max = {max(sample_means):.2f}")
-    print(f"coverage = {hits / 1000:.1%}")
-    print(f"example interval = [{interval[0]:.2f}, {interval[1]:.2f}]")
+        for draw in (draw_sample, draw_volunteers):
+            average, coverage = run_surveys(draw, population, size)
+            print(
+                f"{draw.__name__} {size}: mean = {average:.2f}, coverage = {coverage:.1%}"
+            )
